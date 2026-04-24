@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão Agro Pro</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#4CAF50">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="apple-touch-icon" href="icon.png">
+
+    <style>
+        :root {
+            --bg-color: #121212;
+            --surface-color: #1e1e1e;
+            --surface-highlight: #2a2a2a;
+            --primary-color: #4CAF50;
+            --danger-color: #ff5252;
+            --info-color: #2196F3;
+            --warning-color: #ff9800;
+            --excel-color: #107c41;
+            --text-color: #ffffff;
+            --text-muted: #aaaaaa;
+            --border-radius: 8px;
+        }
+
+        body { font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: var(--bg-color); color: var(--text-color); margin: 0; padding: 0; padding-bottom: 75px; }
+        header { background-color: var(--surface-color); padding: 16px; text-align: center; font-size: 1.2rem; font-weight: bold; border-bottom: 1px solid #333; }
+        .container { padding: 16px; }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .form-group { margin-bottom: 16px; }
+        .form-row { display: flex; gap: 10px; margin-bottom: 10px; align-items: center; }
+        .form-row > div { flex: 1; }
+        
+        label { display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 0.9rem; }
+        input, select { width: 100%; padding: 12px; background-color: var(--surface-color); border: 1px solid #333; color: var(--text-color); border-radius: var(--border-radius); box-sizing: border-box; font-size: 1rem; color-scheme: dark; }
+        
+        button { width: 100%; padding: 14px; background-color: var(--primary-color); color: white; border: none; border-radius: var(--border-radius); font-size: 1rem; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-danger { background-color: var(--danger-color); padding: 5px 10px; width: auto; margin-top: 0; font-size: 0.8rem; border-radius: 4px; }
+        .btn-outline { background-color: transparent; border: 1px dashed var(--primary-color); color: var(--primary-color); }
+        .btn-excel { background-color: var(--excel-color); border-radius: 4px; padding: 10px; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn-backup { background-color: #444; border-radius: 4px; padding: 10px; font-size: 0.9rem; }
+        
+        .card { background-color: var(--surface-color); padding: 16px; border-radius: var(--border-radius); margin-bottom: 16px; }
+        .card h3 { margin-top: 0; font-size: 1rem; color: var(--text-muted); border-bottom: 1px solid #333; padding-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+        
+        .list-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #2a2a2a; }
+        .list-item:last-child { border-bottom: none; }
+        
+        .cat-tabs { display: flex; overflow-x: auto; gap: 10px; margin-bottom: 15px; padding-bottom: 8px; }
+        .cat-tabs::-webkit-scrollbar { height: 4px; }
+        .cat-tabs::-webkit-scrollbar-thumb { background: #555; border-radius: 4px; }
+        .cat-tab { padding: 8px 16px; background: var(--surface-highlight); border-radius: 20px; white-space: nowrap; font-size: 0.85rem; cursor: pointer; border: 1px solid #444; color: var(--text-color); transition: 0.2s; }
+        .cat-tab.active { background: var(--primary-color); border-color: var(--primary-color); font-weight: bold; }
+
+        .resumo-box { background-color: var(--surface-highlight); padding: 12px; border-radius: var(--border-radius); border-left: 4px solid var(--info-color); margin-top: 10px; font-size: 0.9rem; display: none; }
+        .resumo-box strong { color: var(--info-color); display: block; margin-bottom: 5px;}
+        
+        .dia-header { background-color: #333; padding: 8px 12px; border-radius: 4px; margin-top: 15px; margin-bottom: 10px; font-weight: bold; font-size: 0.9rem; color: var(--warning-color); }
+        .hist-card { background-color: var(--surface-highlight); padding: 12px; border-radius: 6px; margin-bottom: 10px; font-size: 0.9rem; border-left: 3px solid var(--primary-color); }
+        .hist-header { display: flex; justify-content: space-between; margin-bottom: 8px; border-bottom: 1px solid #444; padding-bottom: 8px; }
+        .hist-produtos { margin-left: 10px; color: var(--text-muted); font-size: 0.85rem; }
+        
+        .bottom-nav { position: fixed; bottom: 0; width: 100%; background-color: var(--surface-color); display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid #333; z-index: 100; }
+        .nav-item { color: var(--text-muted); text-align: center; font-size: 0.7rem; cursor: pointer; flex: 1; }
+        .nav-item.active { color: var(--primary-color); font-weight: bold; }
+        
+        .empty-msg { color: var(--text-muted); font-size: 0.9rem; text-align: center; padding: 10px; }
+        .mix-row-container { border-left: 2px solid #444; padding-left: 10px; margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+
+    <header id="header-title">Resumo Geral</header>
+
+    <div class="container">
+        
+        <div id="aba-dashboard" class="tab-content active">
+            <div class="card">
+                <h3>Saldo de Estoque</h3>
+                <div class="cat-tabs" id="container-cat-tabs"></div>
+                <div id="lista-estoque"></div>
+            </div>
+            <div class="card">
+                <h3>Custos por Área</h3>
+                <div id="lista-custos"></div>
+            </div>
+            <div class="card">
+                <h3>Histórico de Aplicações</h3>
+                <div id="lista-historico"></div>
+            </div>
+        </div>
+
+        <div id="aba-cadastro" class="tab-content">
+
+            <div class="card" style="border: 1px solid #444;">
+                <h3 style="color: var(--info-color);">Dados e Relatórios</h3>
+                
+                <div style="margin-bottom: 15px;">
+                    <label style="color: #fff; font-weight: bold; margin-bottom: 10px;">📊 Planilhas para Excel</label>
+                    <div class="form-row">
+                        <button class="btn-excel" onclick="exportarCSVEstoque()">Estoque (.csv)</button>
+                        <button class="btn-excel" onclick="exportarCSVHistorico()">Histórico (.csv)</button>
+                    </div>
+                </div>
+
+                <div style="border-top: 1px solid #333; padding-top: 15px;">
+                    <label style="color: #fff; font-weight: bold; margin-bottom: 10px;">💾 Segurança do Sistema</label>
+                    <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0;">Faça backup frequentemente.</p>
+                    <div class="form-row">
+                        <button class="btn-backup" onclick="exportarBackupJSON()">⬇ Baixar Backup</button>
+                        <button class="btn-backup" style="background-color: #552222;" onclick="document.getElementById('file-import').click()">⬆ Restaurar</button>
+                        <input type="file" id="file-import" accept=".json" style="display:none" onchange="importarBackupJSON(event)">
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card" style="border-left: 4px solid var(--info-color);">
+                <h3>Repor Estoque (Entrada)</h3>
+                <div class="form-group"><select id="repor-produto"></select></div>
+                <div class="form-row">
+                    <div><label>Qtd Adquirida</label><input type="number" id="repor-qtd" placeholder="0.00" step="0.01"></div>
+                    <div><label>Novo Custo (R$)</label><input type="number" id="repor-custo" placeholder="Custo Unitário" step="0.01"></div>
+                </div>
+                <button style="background-color: var(--info-color);" onclick="reporEstoque()">Adicionar Saldo</button>
+            </div>
+
+            <div class="card">
+                <h3>Cadastrar Novo Produto</h3>
+                <div class="form-group"><input type="text" id="cad-nome" placeholder="Nome do Produto (ex: Glifosato)"></div>
+                <div class="form-row">
+                    <div><select id="cad-categoria"></select></div>
+                    <div>
+                        <select id="cad-unidade">
+                            <option value="L">Litros (L)</option>
+                            <option value="Kg">Quilos (Kg)</option>
+                            <option value="g">Gramas (g)</option>
+                            <option value="Un">Unidade (Un)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div><input type="number" id="cad-qtd" placeholder="Qtd Inicial" step="0.01"></div>
+                    <div><input type="number" id="cad-custo" placeholder="Custo (R$)" step="0.01"></div>
+                </div>
+                <button onclick="cadastrarProduto()">Criar Primeiro Lote</button>
+            </div>
+
+            <div class="card">
+                <h3>Gerenciar Categorias</h3>
+                <div class="form-row">
+                    <div style="flex: 2;"><input type="text" id="nova-categoria" placeholder="Nova Categoria"></div>
+                    <div><button style="background-color: #555; margin-top: 0; padding: 12px;" onclick="cadastrarCategoria()">Criar</button></div>
+                </div>
+                <div id="lista-categorias-gerenciar" style="margin-top:15px;"></div>
+            </div>
+
+            <div class="card">
+                <h3>Gerenciar Áreas e Talhões</h3>
+                <div class="form-row">
+                    <div style="flex: 2;"><input type="text" id="nova-area" placeholder="Nome (ex: Talhão 01)"></div>
+                    <div style="flex: 1;"><input type="number" id="nova-area-ha" placeholder="ha" step="0.01"></div>
+                </div>
+                <button style="background-color: #555;" onclick="cadastrarArea()">Cadastrar Área</button>
+                <div id="lista-areas-gerenciar" style="margin-top:15px;"></div>
+            </div>
+        </div>
+
+        <div id="aba-uso" class="tab-content">
+            <div class="card">
+                <h3>Registrar Aplicação</h3>
+                <div class="form-row">
+                    <div><label>Data</label><input type="date" id="uso-data"></div>
+                    <div><label>Hora</label><input type="time" id="uso-hora"></div>
+                </div>
+                <div class="form-row">
+                    <div style="flex: 2;"><label>Área (Talhão)</label><select id="uso-area" onchange="calcularPrevia()"></select></div>
+                    <div style="flex: 1;"><label>Calda (L/ha)</label><input type="number" id="uso-calda" placeholder="Ex: 150" step="0.01" onkeyup="calcularPrevia()"></div>
+                </div>
+                <div style="margin-top: 20px;">
+                    <label style="color: var(--info-color); font-weight: bold;">Produtos na Calda:</label>
+                    <div id="container-mistura"></div>
+                    <button class="btn-outline" onclick="adicionarLinhaProduto()">+ Adicionar Produto</button>
+                </div>
+                <div id="resumo-box" class="resumo-box">
+                    <strong>Resumo da Operação:</strong>
+                    <div id="resumo-texto">Adicione produtos para calcular...</div>
+                </div>
+                <button style="background-color: var(--info-color);" onclick="registrarUsoMistura()">Confirmar Aplicação e Baixa</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="mudarAba('aba-dashboard', 'Resumo Geral', this)">
+            <div style="font-size: 1.3rem;">📊</div>Dashboard
+        </div>
+        <div class="nav-item" onclick="mudarAba('aba-uso', 'Operacional', this)">
+            <div style="font-size: 1.3rem;">🚜</div>Operacional
+        </div>
+        <div class="nav-item" onclick="mudarAba('aba-cadastro', 'Configurações', this)">
+            <div style="font-size: 1.3rem;">⚙️</div>Ajustes
+        </div>
+    </div>
+
+    <script>
+        // Bancos de Dados locais
+        let estoque = JSON.parse(localStorage.getItem('appEstoque')) || [];
+        let areas = JSON.parse(localStorage.getItem('appAreasV2')) || [];
+        let custosAreas = JSON.parse(localStorage.getItem('appCustos')) || {};
+        let historico = JSON.parse(localStorage.getItem('appHistorico')) || [];
+        let categorias = JSON.parse(localStorage.getItem('appCategorias')) || ["Herbicida", "Inseticida", "Fungicida", "Adjuvante", "Nutrição", "Outros"];
+        let categoriaAtivaDash = 0; 
+
+        // Garante integridade dos dados antigos
+        estoque.forEach(p => { if(!p.categoria) p.categoria = "Outros"; });
+
+        // Salva tudo no navegador
+        function salvar() {
+            localStorage.setItem('appEstoque', JSON.stringify(estoque));
+            localStorage.setItem('appAreasV2', JSON.stringify(areas));
+            localStorage.setItem('appCustos', JSON.stringify(custosAreas));
+            localStorage.setItem('appHistorico', JSON.stringify(historico));
+            localStorage.setItem('appCategorias', JSON.stringify(categorias));
+            renderizar();
+        }
+
+        // Navegação de abas
+        function mudarAba(id, titulo, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+            document.getElementById(id).classList.add('active');
+            el.classList.add('active');
+            document.getElementById('header-title').innerText = titulo;
+            if(id === 'aba-uso') setarDataHoraAtual();
+        }
+
+        // Auto-preenche data e hora
+        function setarDataHoraAtual() {
+            const now = new Date();
+            const dateStr = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+            const timeStr = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            if(!document.getElementById('uso-data').value) document.getElementById('uso-data').value = dateStr;
+            if(!document.getElementById('uso-hora').value) document.getElementById('uso-hora').value = timeStr;
+        }
+
+        // ====== RELATÓRIOS EXCEL / CSV ======
+        function baixarArquivo(conteudo, nomeArquivo, tipo) {
+            const blob = new Blob([conteudo], { type: tipo });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement("a");
+            a.href = url;
+            a.download = `${nomeArquivo}_${new Date().toISOString().split('T')[0]}`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        function exportarCSVEstoque() {
+            // \uFEFF força o Excel a reconhecer os acentos brasileiro (UTF-8)
+            let csv = "\uFEFFProduto;Categoria;Quantidade Disponivel;Unidade;Custo Medio Unitario (R$);Valor Total em Estoque (R$)\n";
+            estoque.forEach(p => {
+                let valorTotal = p.qtd * p.custo;
+                csv += `${p.nome};${p.categoria};${p.qtd.toFixed(2).replace('.',',')};${p.unidade};${p.custo.toFixed(2).replace('.',',')};${valorTotal.toFixed(2).replace('.',',')}\n`;
+            });
+            baixarArquivo(csv, "Relatorio_Estoque", 'text/csv;charset=utf-8;');
+        }
+
+        function exportarCSVHistorico() {
+            let csv = "\uFEFFData;Hora;Area (Talhao);Tamanho (ha);Produto Aplicado;Quantidade Total Usada;Unidade;Custo do Produto (R$);Custo Total da Operacao (R$)\n";
+            historico.forEach(h => {
+                h.itens.forEach(item => {
+                    csv += `${h.dataStr};${h.horaStr};${h.area};${h.ha.toString().replace('.',',')};${item.nome};${item.totalUsado.toFixed(2).replace('.',',')};${item.unidade};${item.custo.toFixed(2).replace('.',',')};${h.custo.toFixed(2).replace('.',',')}\n`;
+                });
+            });
+            baixarArquivo(csv, "Relatorio_Aplicacoes", 'text/csv;charset=utf-8;');
+        }
+
+        // ====== BACKUP E RESTAURAÇÃO ======
+        function exportarBackupJSON() {
+            const backupData = { estoque, areas, custosAreas, historico, categorias };
+            baixarArquivo(JSON.stringify(backupData, null, 2), "Backup_SistemaAgro", 'application/json');
+        }
+
+        function importarBackupJSON(event) {
+            const file = event.target.files[0];
+            if(!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if(data.estoque && data.areas) {
+                        if(confirm("ATENÇÃO: Restaurar este backup vai APAGAR todos os dados atuais do seu aplicativo e substituir pelos dados do arquivo. Deseja continuar?")) {
+                            estoque = data.estoque;
+                            areas = data.areas;
+                            custosAreas = data.custosAreas || {};
+                            historico = data.historico || [];
+                            categorias = data.categorias || ["Herbicida", "Inseticida", "Fungicida", "Adjuvante", "Nutrição", "Outros"];
+                            salvar();
+                            alert("Backup restaurado com sucesso! Os dados foram atualizados.");
+                            document.getElementById('file-import').value = "";
+                        }
+                    } else {
+                        alert("Este arquivo não parece ser um backup válido do sistema.");
+                    }
+                } catch(err) {
+                    alert("Erro ao ler o arquivo. O arquivo pode estar corrompido.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // ====== GESTÃO DE ESTOQUE ======
+        function reporEstoque() {
+            const pIdx = document.getElementById('repor-produto').value;
+            const qtdAdicional = parseFloat(document.getElementById('repor-qtd').value);
+            const novoCusto = parseFloat(document.getElementById('repor-custo').value);
+
+            if(pIdx === "" || isNaN(qtdAdicional) || qtdAdicional <= 0) return alert("Preencha o insumo e a quantidade adquirida corretamente!");
+
+            let prod = estoque[pIdx];
+            let custoEntrada = isNaN(novoCusto) ? prod.custo : novoCusto;
+            
+            // Preço Médio Ponderado
+            let valorTotalAntigo = prod.qtd * prod.custo;
+            let valorTotalNovo = qtdAdicional * custoEntrada;
+            let novaQtdTotal = prod.qtd + qtdAdicional;
+            let novoCustoMedio = (valorTotalAntigo + valorTotalNovo) / novaQtdTotal;
+
+            prod.qtd = novaQtdTotal;
+            prod.custo = novoCustoMedio;
+
+            document.getElementById('repor-qtd').value = '';
+            document.getElementById('repor-custo').value = '';
+            salvar();
+            alert("Estoque atualizado com sucesso!");
+        }
+
+        function cadastrarProduto() {
+            const nome = document.getElementById('cad-nome').value.trim();
+            const categoria = document.getElementById('cad-categoria').value;
+            const unidade = document.getElementById('cad-unidade').value;
+            const qtd = parseFloat(document.getElementById('cad-qtd').value);
+            const custo = parseFloat(document.getElementById('cad-custo').value);
+
+            if(!nome || isNaN(qtd)) return alert("Preencha os dados do produto!");
+            
+            const nomeUpper = nome.toUpperCase();
+            if(estoque.some(p => p.nome.toUpperCase() === nomeUpper)) {
+                return alert(`O produto "${nome}" já existe! Use 'Repor Estoque' para adicionar quantidade.`);
+            }
+
+            estoque.push({ nome, categoria, unidade, qtd, custo: custo || 0 });
+            
+            document.getElementById('cad-nome').value = '';
+            document.getElementById('cad-qtd').value = '';
+            document.getElementById('cad-custo').value = '';
+            salvar(); alert("Novo produto cadastrado!");
+        }
+
+        // ====== CONFIGURAÇÕES GERAIS ======
+        function cadastrarArea() {
+            const nome = document.getElementById('nova-area').value;
+            const ha = parseFloat(document.getElementById('nova-area-ha').value) || 0;
+            if(!nome) return alert("Digite o nome da área!");
+            if(areas.some(a => a.nome === nome)) return alert("Esta área já existe!");
+            areas.push({ nome: nome, ha: ha });
+            document.getElementById('nova-area').value = ''; document.getElementById('nova-area-ha').value = '';
+            salvar();
+        }
+
+        function cadastrarCategoria() {
+            const nome = document.getElementById('nova-categoria').value.trim();
+            if(!nome) return alert("Digite o nome da categoria.");
+            if(categorias.includes(nome)) return alert("Categoria já existe!");
+            categorias.push(nome);
+            document.getElementById('nova-categoria').value = '';
+            salvar();
+        }
+
+        // ====== EXCLUSÕES ======
+        function excluirProduto(index) { if(confirm("Remover este produto do sistema inteiro?")) { estoque.splice(index, 1); salvar(); } }
+        function excluirAreaConfig(index) { if(confirm("Remover área das opções?")) { areas.splice(index, 1); salvar(); } }
+        function excluirCustoPainel(nomeArea) { if(confirm("Zerar gastos financeiros desta área?")) { delete custosAreas[nomeArea]; salvar(); } }
+        function excluirCategoriaConfig(index) {
+            const catNome = categorias[index];
+            if(catNome === "Outros") return alert("A categoria 'Outros' não pode ser excluída.");
+            if(confirm(`Remover a categoria "${catNome}"? Os produtos dela serão movidos para "Outros".`)) {
+                estoque.forEach(p => { if(p.categoria === catNome) p.categoria = "Outros"; });
+                categorias.splice(index, 1);
+                if(categoriaAtivaDash >= categorias.length) categoriaAtivaDash = 0;
+                salvar();
+            }
+        }
+
+        // ====== MÓDULO DE MISTURA OPERACIONAL ======
+        let mixIdCounter = 0;
+        let calculoGlobal = null;
+
+        function adicionarLinhaProduto() {
+            const container = document.getElementById('container-mistura');
+            const id = mixIdCounter++;
+            let estoqueOrdenado = estoque.map((p, i) => ({...p, originalIndex: i})).sort((a,b) => a.nome.localeCompare(b.nome));
+            
+            let optProd = '<option value="">Selecione o Insumo...</option>';
+            estoqueOrdenado.forEach(p => optProd += `<option value="${p.originalIndex}">${p.nome} (${p.qtd.toFixed(1)} ${p.unidade} disp.)</option>`);
+
+            const html = `<div class="mix-row-container" id="mix-row-${id}"><div class="form-row"><div style="flex: 2;"><select class="mix-produto" onchange="calcularPrevia()">${optProd}</select></div><div style="flex: 1;"><input type="number" class="mix-dose" placeholder="Dose/ha" step="0.01" onkeyup="calcularPrevia()"></div><div><button class="btn-danger" onclick="removerLinhaProduto(${id})" style="padding: 12px;">X</button></div></div></div>`;
+            container.insertAdjacentHTML('beforeend', html);
+        }
+
+        function removerLinhaProduto(id) { document.getElementById(`mix-row-${id}`).remove(); calcularPrevia(); }
+
+        // Matemática Agronômica
+        function calcularPrevia() {
+            const areaIdx = document.getElementById('uso-area').value;
+            const calda = parseFloat(document.getElementById('uso-calda').value) || 0;
+            const resumoBox = document.getElementById('resumo-box');
+            const resumoTexto = document.getElementById('resumo-texto');
+            const linhasProdutos = document.querySelectorAll('.mix-produto');
+            const linhasDoses = document.querySelectorAll('.mix-dose');
+            
+            let produtosNaMistura = []; let custoTotalOperacao = 0; let temErroDeEstoque = false; let htmlResumo = "";
+
+            if (areaIdx !== "" && linhasProdutos.length > 0) {
+                const area = areas[areaIdx];
+                const totalCalda = calda > 0 ? (calda * area.ha) : 0;
+                htmlResumo += `Área: <b>${area.nome} (${area.ha} ha)</b><br>`;
+                if(totalCalda > 0) htmlResumo += `Calda Total: <b>${totalCalda.toFixed(1)} L</b><hr style="border-color:#444;">`;
+
+                for(let i = 0; i < linhasProdutos.length; i++) {
+                    let pIdx = linhasProdutos[i].value;
+                    let dose = parseFloat(linhasDoses[i].value) || 0;
+
+                    if(pIdx !== "" && dose > 0) {
+                        let produtoDb = estoque[pIdx];
+                        let totalConsumido = dose * area.ha;
+                        let custoProduto = totalConsumido * produtoDb.custo;
+                        
+                        produtosNaMistura.push({ indexDb: parseInt(pIdx), nome: produtoDb.nome, unidade: produtoDb.unidade, totalUsado: totalConsumido, custo: custoProduto });
+                        custoTotalOperacao += custoProduto;
+                        
+                        htmlResumo += `• ${produtoDb.nome}: <b>${totalConsumido.toFixed(2)} ${produtoDb.unidade}</b> `;
+                        if(totalConsumido > produtoDb.qtd) { htmlResumo += `<span style="color:var(--danger-color);">(Falta!)</span>`; temErroDeEstoque = true; }
+                        htmlResumo += `<br>`;
+                    }
+                }
+                htmlResumo += `<hr style="border-color:#444;">Custo Estimado: <b>R$ ${custoTotalOperacao.toFixed(2)}</b>`;
+
+                calculoGlobal = { areaNome: area.nome, areaHa: area.ha, caldaTotal: totalCalda, produtos: produtosNaMistura, custoTotal: custoTotalOperacao, estoqueOk: !temErroDeEstoque };
+                resumoBox.style.display = 'block'; resumoTexto.innerHTML = htmlResumo;
+            } else {
+                resumoBox.style.display = 'none'; calculoGlobal = null;
+            }
+        }
+
+        function registrarUsoMistura() {
+            if(!calculoGlobal || calculoGlobal.produtos.length === 0) return alert("Adicione produtos e doses.");
+            if(!calculoGlobal.estoqueOk) return alert("Saldo insuficiente na mistura!");
+            
+            const inputData = document.getElementById('uso-data').value;
+            const inputHora = document.getElementById('uso-hora').value;
+            if(!inputData || !inputHora) return alert("Informe a data e a hora da aplicação.");
+
+            const partesData = inputData.split('-');
+            const dataStr = `${partesData[2]}/${partesData[1]}/${partesData[0]}`;
+
+            // Baixa no estoque real
+            calculoGlobal.produtos.forEach(prodMix => { estoque[prodMix.indexDb].qtd -= prodMix.totalUsado; });
+            // Soma custo na área
+            custosAreas[calculoGlobal.areaNome] = (custosAreas[calculoGlobal.areaNome] || 0) + calculoGlobal.custoTotal;
+
+            // Salva no histórico (Caderno de Campo)
+            historico.push({
+                id: Date.now(), dataStr: dataStr, dataISO: inputData, horaStr: inputHora,
+                area: calculoGlobal.areaNome, ha: calculoGlobal.areaHa, calda: calculoGlobal.caldaTotal, custo: calculoGlobal.custoTotal, itens: calculoGlobal.produtos
+            });
+
+            // Limpa tela
+            document.getElementById('uso-calda').value = '';
+            document.getElementById('container-mistura').innerHTML = '';
+            document.getElementById('resumo-box').style.display = 'none';
+            calculoGlobal = null;
+            
+            salvar(); alert("Aplicação registrada!");
+            mudarAba('aba-dashboard', 'Resumo Geral', document.querySelectorAll('.nav-item')[0]);
+        }
+
+        // Função de Estorno (Desfazer)
+        function desfazerAplicacao(indexHist) {
+            if(confirm("Deseja apagar este registro e devolver os produtos ao estoque?")) {
+                const log = historico[indexHist];
+                log.itens.forEach(itemLog => {
+                    let pEstoque = estoque.find(p => p.nome === itemLog.nome);
+                    if(pEstoque) pEstoque.qtd += itemLog.totalUsado;
+                    else estoque.push({nome: itemLog.nome, categoria: "Outros", unidade: itemLog.unidade, qtd: itemLog.totalUsado, custo: (itemLog.custo / itemLog.totalUsado) || 0});
+                });
+                if(custosAreas[log.area]) {
+                    custosAreas[log.area] -= log.custo;
+                    if(custosAreas[log.area] <= 0) delete custosAreas[log.area];
+                }
+                historico.splice(indexHist, 1);
+                salvar();
+            }
+        }
+
+        // ====== RENDERIZAÇÃO VISUAL ======
+        function setCategoriaDash(index) { categoriaAtivaDash = index; renderizarEstoqueDashboard(); }
+
+        function renderizarEstoqueDashboard() {
+            // Abas de categorias
+            let htmlTabs = "";
+            categorias.forEach((cat, i) => { htmlTabs += `<div class="cat-tab ${i === categoriaAtivaDash ? "active" : ""}" onclick="setCategoriaDash(${i})">${cat}</div>`; });
+            document.getElementById('container-cat-tabs').innerHTML = htmlTabs;
+
+            // Produtos (Filtro por categoria ativa e Ordem Alfabética)
+            const catAtual = categorias[categoriaAtivaDash];
+            let produtosFiltrados = estoque.map((p, index) => ({...p, originalIndex: index})).filter(p => p.categoria === catAtual).sort((a, b) => a.nome.localeCompare(b.nome)); 
+
+            let htmlEstoque = "";
+            produtosFiltrados.forEach(p => {
+                htmlEstoque += `<div class="list-item"><span>${p.nome}</span><div><strong>${p.qtd.toFixed(2)} ${p.unidade}</strong><br><small style="color:#aaa;">Custo Médio: R$ ${p.custo.toFixed(2)}</small></div><button class="btn-danger" style="margin-left:10px;" onclick="excluirProduto(${p.originalIndex})">X</button></div>`;
+            });
+            document.getElementById('lista-estoque').innerHTML = htmlEstoque || `<div class="empty-msg">Nenhum produto em ${catAtual}</div>`;
+        }
+
+        function renderizar() {
+            renderizarEstoqueDashboard();
+
+            // Custos por Área
+            let htmlCustos = ""; let temCustos = false;
+            for(let a in custosAreas) { temCustos = true; htmlCustos += `<div class="list-item"><span>${a}</span><div><strong style="color:var(--danger-color)">R$ ${custosAreas[a].toFixed(2)}</strong> <button class="btn-danger" style="margin-left:10px;" onclick="excluirCustoPainel('${a}')">X</button></div></div>`; }
+            document.getElementById('lista-custos').innerHTML = temCustos ? htmlCustos : '<div class="empty-msg">Sem gastos registrados</div>';
+
+            // Histórico (Ordenação por data decrescente)
+            let htmlHist = "";
+            if(historico.length === 0) { htmlHist = '<div class="empty-msg">Nenhuma aplicação registrada.</div>'; } 
+            else {
+                let historicoOrdenado = historico.map((h, i) => ({...h, originalIndex: i})).sort((a, b) => new Date(b.dataISO) - new Date(a.dataISO) || b.horaStr.localeCompare(a.horaStr));
+                let gruposPorDia = {};
+                historicoOrdenado.forEach(h => { if(!gruposPorDia[h.dataStr]) gruposPorDia[h.dataStr] = []; gruposPorDia[h.dataStr].push(h); });
+
+                Object.keys(gruposPorDia).forEach(dataDia => {
+                    htmlHist += `<div class="dia-header">📅 ${dataDia}</div>`;
+                    gruposPorDia[dataDia].forEach(log => {
+                        htmlHist += `<div class="hist-card"><div class="hist-header"><div><strong>${log.area}</strong> <span style="color:#aaa; font-size:0.8rem;">(${log.horaStr})</span></div><button class="btn-danger" onclick="desfazerAplicacao(${log.originalIndex})">Desfazer</button></div><div style="margin-bottom: 5px; font-size: 0.8rem;">Área: ${log.ha} ha ${log.calda > 0 ? `| Calda: ${log.calda} L` : ''} | Custo: R$ ${log.custo.toFixed(2)}</div><div class="hist-produtos"><b>Produtos:</b><br>`;
+                        log.itens.forEach(item => { htmlHist += `- ${item.nome}: ${item.totalUsado.toFixed(2)} ${item.unidade}<br>`; });
+                        htmlHist += `</div></div>`;
+                    });
+                });
+            }
+            document.getElementById('lista-historico').innerHTML = htmlHist;
+
+            // Preencher Selects da tela de cadastro e config
+            let optCat = ""; let listCatGeral = "";
+            categorias.forEach((c, i) => { optCat += `<option value="${c}">${c}</option>`; listCatGeral += `<div class="list-item"><span>${c}</span><button class="btn-danger" onclick="excluirCategoriaConfig(${i})">X</button></div>`; });
+            document.getElementById('cad-categoria').innerHTML = optCat;
+            document.getElementById('lista-categorias-gerenciar').innerHTML = listCatGeral;
+
+            let optArea = '<option value="">Selecione um Talhão...</option>'; let listAreaGeral = "";
+            areas.forEach((a, i) => { optArea += `<option value="${i}">${a.nome} (${a.ha} ha)</option>`; listAreaGeral += `<div class="list-item"><span>${a.nome} (${a.ha} ha)</span><button class="btn-danger" onclick="excluirAreaConfig(${i})">X</button></div>`; });
+            document.getElementById('uso-area').innerHTML = optArea;
+            document.getElementById('lista-areas-gerenciar').innerHTML = listAreaGeral;
+
+            let optRepor = '<option value="">Selecione o Insumo para repor...</option>';
+            let estoqueOrdenadoRepor = estoque.map((p, i) => ({...p, originalIndex: i})).sort((a,b) => a.nome.localeCompare(b.nome));
+            estoqueOrdenadoRepor.forEach(p => { optRepor += `<option value="${p.originalIndex}">${p.nome} (Atual: ${p.qtd.toFixed(2)} ${p.unidade})</option>`; });
+            document.getElementById('repor-produto').innerHTML = optRepor;
+        }
+
+        // Inicialização
+        renderizar();
+        setarDataHoraAtual();
+    </script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then(registration => console.log('Service Worker registrado offline.'))
+                    .catch(err => console.log('Falha ao registrar Service Worker.', err));
+            });
+        }
+    </script>
+</body>
+</html>
